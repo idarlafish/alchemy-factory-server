@@ -56,6 +56,13 @@ If it persists, remove the manifest and restart:
 rm /data/server/steamapps/appmanifest_4550060.acf
 ```
 
+## `Steamcmd needs to be online to update`
+
+If the host does have internet access, check `docker version`. Docker Engine 29.4.2 blocks
+a 32-bit system call SteamCMD needs, so the container fails and restarts in a loop.
+Upgrade to 29.4.3 or newer
+([release notes](https://github.com/moby/moby/releases/tag/docker-v29.4.3)).
+
 ## Nothing in the log for several minutes on first start
 
 Expected. The first start downloads roughly 650 MB of game files before the server

@@ -9,7 +9,7 @@ set -euo pipefail
 
 IMAGE="${1:?usage: boot.sh <image> [<older image>]}"
 OLD_IMAGE="${2:-}"
-TIMEOUT="${BOOT_TIMEOUT:-900}"
+TIMEOUT="${BOOT_TIMEOUT:-600}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERVICE=alchemy-factory
 
@@ -37,6 +37,11 @@ wait_for() { # pattern
   while [ "$SECONDS" -lt "$deadline" ]; do
     line="$(docker compose logs --no-color --no-log-prefix "$SERVICE" 2>/dev/null | grep -m1 -E "$1" || true)"
     if [ -n "$line" ]; then echo "$line"; return 0; fi
+    # The compose file restarts a crashed container; waiting longer would only hide why.
+    if [ "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -aq "$SERVICE")")" != 0 ]; then
+      echo "  container crashed and restarted" >&2
+      return 1
+    fi
     sleep 5
   done
   return 1
@@ -56,8 +61,8 @@ services:
       AUTO_RESTART: "0"
 YAML
   docker compose up -d --quiet-pull
-  wait_for '\[ServerConfig\] loaded:' || fail "no config line within ${TIMEOUT}s"
-  wait_for 'join code: [A-Z0-9]+' || fail "no join code within ${TIMEOUT}s"
+  wait_for '\[ServerConfig\] loaded:' || fail "no config line"
+  wait_for 'join code: [A-Z0-9]+' || fail "no join code"
   docker compose logs --no-color --no-log-prefix "$SERVICE" > boot.log
   grep -F '[ServerConfig]' boot.log
   grep -qE 'maxClients=7([^0-9]|$)' boot.log || fail "MAX_PLAYERS was not applied"
