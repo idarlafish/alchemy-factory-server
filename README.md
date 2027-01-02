@@ -28,7 +28,7 @@ First start downloads ~650 MB of game files before the server boots; later start
 Share the **join code** with players:
 
 ```bash
-docker compose exec alchemy-lab joincode
+docker compose exec alchemy-factory joincode
 ```
 
 It is also on stdout: `docker compose logs | grep "join code"`.
@@ -54,7 +54,8 @@ Merged into the server's own `ServerConfig.ini` on every start, in place.
 | `MAX_PLAYERS` | | |
 | `CFG_<key>` | | any key verbatim, overrides the above |
 
-Upstream documents only `server_lan`, `server_relay` and `server_public`; the rest are
+The [official guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3797831446)
+documents only `server_lan`, `server_relay` and `server_public`; the rest are
 best-effort aliases. `CFG_<key>` works for keys added after this image shipped.
 
 ## Runtime
