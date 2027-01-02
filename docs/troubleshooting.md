@@ -39,7 +39,7 @@ Nothing appears in the log because the packets never reach the server.
 Use the join code:
 
 ```bash
-docker compose exec alchemy-lab joincode
+docker compose exec alchemy-factory joincode
 ```
 
 It reads the log file, so it works regardless of `STDOUT_LOG`.
