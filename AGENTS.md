@@ -13,8 +13,8 @@ Docker image running the Windows-only Alchemy Factory dedicated server under Pro
 - `scripts/run.sh` — display, supervision, shutdown
 - `scripts/logstream.sh` — echoes `[ServerConfig]` log lines to stdout
 - `scripts/joincode` — prints the current join code
-- `tests/` — shell tests that run without Proton
-- `.github/workflows/build.yml` — shellcheck, hadolint, tests, then push
+- `tests/` — shell tests that run without Proton, plus `boot.sh`, which needs it
+- `.github/workflows/build.yml` — shellcheck, hadolint, tests, real boot, then push
 
 ## Hard rules
 
@@ -59,5 +59,8 @@ These are required for the server to start. Changing any of them breaks it:
 
 `shellcheck -S style -x scripts/*.sh tests/*.sh`, `hadolint Dockerfile` and `./tests/test-config.sh`
 are what CI runs. The tests avoid Proton so they run on any machine, including bash 3.2 — keep
-them that way. The server itself needs
-an amd64 host; `docker compose up` with `./data` mounted is the fastest loop.
+them that way.
+
+`tests/boot.sh <image> [<older image>]` boots the real server under Proton, then runs the
+`joincode` commands from the docs. CI runs it on every PR and before every push to Docker Hub.
+It needs an amd64 host.
